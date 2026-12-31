@@ -2,7 +2,7 @@
 
 # 轻页 LitePage
 
-无需数据库的 PHP 博客程序，文章、页面与设置均以文件存储，上传到支持 PHP 的主机即可运行。
+无需数据库的轻量博客系统，界面简洁现代，上传即可运行，写作与发布高效流畅。
 
 [下载最新版](https://github.com/trushotsoft/litepage/releases/latest) · [更新日志](./CHANGELOG.md) · [反馈问题](https://github.com/trushotsoft/litepage/issues) · [全部软件](https://www.qunxiang.com.cn/products/)
 
