@@ -1,0 +1,37 @@
+# 轻页 LitePage —— Apache 配置
+# 上传到网站根目录即可生效（需已开启 mod_rewrite）
+
+# 1) 伪静态：实体文件与目录直接访问，其余交给 index.php
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# 若安装在子目录（如 /blog/），把下面一行改为 RewriteBase /blog/
+RewriteBase /
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+RewriteRule ^ index.php [L]
+</IfModule>
+
+# 2) 禁止访问数据目录与模板目录
+<IfModule mod_alias.c>
+RedirectMatch 404 /(data|view)/
+</IfModule>
+
+# 3) 禁止访问核心文件（install.php 需首次访问，安装完成后请删除该文件）
+<FilesMatch "^(config|core)\.php$">
+<IfModule mod_authz_core.c>
+Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+Order allow,deny
+Deny from all
+</IfModule>
+</FilesMatch>
+
+# 4) 关闭目录列表
+Options -Indexes
+
+# 5) 隐藏 PHP 版本信息（若主机允许）
+<IfModule mod_headers.c>
+Header unset X-Powered-By
+</IfModule>

@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="轻页 LitePage 使用说明：安装部署、伪静态、安全拦截、CDN 缓存、参数配置与日常维护">
+<title>使用说明 · 轻页 LitePage</title>
+<style>
+:root{
+--ink: #111;
+--ink-2: #444;
+--ink-3: #767676;
+--line: #e8e8e8;
+--line-2: #d4d4d4;
+--code: #fafafa;
+--font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+--mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+}
+*{
+box-sizing: border-box;
+}
+html{
+-webkit-text-size-adjust: 100%;
+}
+body{
+margin: 0;
+background: #fff;
+color: var(--ink-2);
+font-family: var(--font);
+font-size: 14px;
+line-height: 1.8;
+-webkit-font-smoothing: antialiased;
+}
+a{
+color: var(--ink);
+text-decoration: none;
+border-bottom: 1px solid var(--line-2);
+}
+a:hover{
+border-bottom-color: var(--ink);
+}
+code{
+font-family: var(--mono);
+font-size: 12px;
+color: var(--ink);
+word-break: break-all;
+}
+strong{
+color: var(--ink);
+font-weight: 600;
+}
+h1, h2, h3{
+color: var(--ink);
+font-weight: 600;
+}
+p{
+margin: 0 0 15px;
+}
+ul, ol{
+margin: 0 0 15px;
+padding-left: 20px;
+}
+li{
+margin-bottom: 5px;
+}
+li > ul, li > ol{
+margin-top: 5px;
+}
+
+/* 页头：与正文同一左边界（左侧留出目录列 150 + 间距 60） */
+.head{
+max-width: 880px;
+margin: 0 auto;
+padding: 90px 25px 30px 235px;
+}
+.head h1{
+margin: 0 0 10px;
+font-size: 24px;
+}
+.head h1 span{
+margin-left: 10px;
+color: var(--ink-3);
+font-size: 14px;
+font-weight: 400;
+}
+.head p{
+margin: 0 0 15px;
+color: var(--ink-3);
+font-size: 14px;
+}
+.head .spec{
+font-size: 12px;
+color: var(--ink-3);
+}
+.head .spec i{
+margin: 0 10px;
+font-style: normal;
+color: var(--line-2);
+}
+
+/* 布局：目录 150 + 间距 60 + 正文，与页头同宽 */
+.wrap{
+display: flex;
+gap: 60px;
+max-width: 880px;
+margin: 0 auto;
+padding: 20px 25px 120px;
+align-items: flex-start;
+}
+.toc{
+position: sticky;
+top: 40px;
+flex: 0 0 150px;
+font-size: 12px;
+line-height: 2;
+}
+.toc a{
+display: block;
+border-bottom: none;
+color: var(--ink-3);
+}
+.toc a:hover{
+color: var(--ink);
+}
+.toc a.on{
+color: var(--ink);
+font-weight: 600;
+}
+main{
+flex: 1 1 auto;
+min-width: 0;
+}
+section{
+padding: 0 0 45px;
+margin-bottom: 45px;
+border-bottom: 1px solid var(--line);
+scroll-margin-top: 30px;
+}
+section:last-of-type{
+border-bottom: none;
+margin-bottom: 0;
+}
+h2{
+margin: 0 0 20px;
+font-size: 16px;
+}
+h2 .num{
+margin-right: 10px;
+color: var(--ink-3);
+font-size: 12px;
+font-weight: 400;
+}
+h3{
+margin: 30px 0 10px;
+font-size: 14px;
+}
+
+/* 代码 */
+.cap{
+margin: 0 0 10px;
+color: var(--ink-3);
+font-family: var(--mono);
+font-size: 12px;
+letter-spacing: .1em;
+text-transform: uppercase;
+}
+pre{
+margin: 0 0 25px;
+padding: 15px 20px;
+background: var(--code);
+border-radius: 4px;
+overflow-x: auto;
+font-family: var(--mono);
+font-size: 12px;
+line-height: 1.6;
+color: var(--ink-2);
+}
+pre code{
+font-size: inherit;
+color: inherit;
+}
+
+/* 表格：仅横线，列宽固定 */
+table{
+width: 100%;
+margin: 0 0 25px;
+border-collapse: collapse;
+table-layout: fixed;
+font-size: 14px;
+}
+th, td{
+padding: 10px 0;
+border-bottom: 1px solid var(--line);
+text-align: left;
+vertical-align: top;
+}
+th:first-child, td:first-child{
+width: 170px;
+padding-right: 25px;
+}
+th{
+border-bottom-color: var(--line-2);
+color: var(--ink-3);
+font-size: 12px;
+font-weight: 400;
+letter-spacing: .06em;
+text-transform: uppercase;
+white-space: nowrap;
+}
+td:first-child code{
+color: var(--ink);
+}
+/* 三列参数表：常量 / 含义 / 默认值 */
+table.param th:last-child, table.param td:last-child{
+width: 110px;
+}
+
+/* 提示：左侧细线 */
+.note{
+margin: 0 0 25px;
+padding: 0 0 0 20px;
+border-left: 1px solid var(--line-2);
+}
+.note.strong{
+border-left-color: var(--ink);
+}
+.note .label{
+display: block;
+margin-bottom: 5px;
+color: var(--ink);
+font-size: 12px;
+font-weight: 600;
+letter-spacing: .04em;
+}
+.note > :last-child{
+margin-bottom: 0;
+}
+
+/* 步骤 */
+ol.steps{
+padding-left: 20px;
+}
+ol.steps li{
+margin-bottom: 10px;
+}
+
+/* 问答 */
+.qa{
+margin: 0;
+}
+.qa dt{
+margin-top: 20px;
+color: var(--ink);
+font-size: 14px;
+font-weight: 600;
+}
+.qa dt:first-child{
+margin-top: 0;
+}
+.qa dd{
+margin: 5px 0 0;
+}
+
+/* 目录树 */
+.tree{
+margin: 0;
+font-family: var(--mono);
+font-size: 12px;
+line-height: 2;
+color: var(--ink-3);
+}
+.tree div{
+display: flex;
+gap: 15px;
+padding: 5px 0;
+border-bottom: 1px solid #f4f4f4;
+}
+.tree b{
+flex: 0 0 170px;
+color: var(--ink-2);
+font-weight: 400;
+}
+
+footer{
+max-width: 880px;
+margin: 0 auto;
+padding: 0 25px 80px;
+color: var(--ink-3);
+font-size: 12px;
+}
+
+@media (max-width: 820px){
+.head{
+padding: 55px 20px 25px;
+}
+th:first-child, td:first-child{
+width: 130px;
+padding-right: 20px;
+}
+table.param th:last-child, table.param td:last-child{
+width: 80px;
+}
+.head h1{
+font-size: 20px;
+}
+.head h1 span{
+display: block;
+margin: 5px 0 0;
+}
+.wrap{
+display: block;
+padding: 10px 20px 80px;
+}
+.toc{
+position: static;
+display: flex;
+flex-wrap: wrap;
+gap: 0 20px;
+margin-bottom: 35px;
+padding-bottom: 25px;
+border-bottom: 1px solid var(--line);
+font-size: 12px;
+line-height: 2;
+}
+.tree b{
+flex-basis: 130px;
+}
+footer{
+padding: 0 20px 60px;
+}
+}
+
+@media print{
+body{
+font-size: 12pt;
+}
+.toc{
+display: none;
+}
+.head{
+padding: 0 0 20px;
+}
+.wrap{
+display: block;
+padding: 0;
+}
+pre, table, .note{
+break-inside: avoid;
+}
+}
+</style>
+</head>
+<body>
+<header class="head">
+<h1>轻页 LitePage<span>使用说明</span></h1>
+<p>无数据库的轻量博客系统。文章、页面、分类与设置均以文件形式存于 data 目录，上传即用，备份即复制 data 目录。</p>
+<p class="spec">PHP 7.4+<i>|</i>无需数据库<i>|</i>零外部依赖<i>|</i>支持子目录安装</p>
+</header>
+
+<div class="wrap">
+<aside class="toc">
+<a href="#s1">1 环境要求</a>
+<a href="#s2">2 上传部署</a>
+<a href="#s3">3 初始化</a>
+<a href="#s4">4 伪静态规则</a>
+<a href="#s5">5 访问拦截</a>
+<a href="#s6">6 CDN 与缓存</a>
+<a href="#s7">7 功能说明</a>
+<a href="#s8">8 参数配置</a>
+<a href="#s9">9 日常维护</a>
+<a href="#s10">10 备份与迁移</a>
+<a href="#s11">11 版本升级</a>
+<a href="#s12">12 常见问题</a>
+<a href="#s13">13 目录结构</a>
+</aside>
+
+<main>
+
+<section id="s1">
+<h2><span class="num">1</span>环境要求</h2>
+<table>
+<tbody>
+<tr><td>PHP</td><td>7.4 及以上，推荐 8.1+</td></tr>
+<tr><td>数据库</td><td>不需要</td></tr>
+<tr><td>可写目录</td><td><code>data/</code> 及其子目录</td></tr>
+<tr><td>可选扩展</td><td><code>intl</code>，用于生成拼音别名，缺失时自动降级为日期序号</td></tr>
+<tr><td>PHP 配置</td><td>建议开启 <code>opcache</code>；<code>upload_max_filesize</code>、<code>post_max_size</code> 决定图片与数据包的导入上限</td></tr>
+</tbody>
+</table>
+<p>时区固定为 <code>Asia/Shanghai</code>（定义于 <code>core.php</code>），如需调整请修改该行。</p>
+</section>
+
+<section id="s2">
+<h2><span class="num">2</span>上传部署</h2>
+<ol class="steps">
+<li>将本目录内全部文件上传至网站根目录，或子目录（如 <code>/blog/</code>）。系统自动识别安装路径，无需修改代码。</li>
+<li>保持原有目录结构，详见<a href="#s13">第 13 节</a>。</li>
+<li>权限设置：<code>data/</code> 及其子目录需 PHP 可写，通常 755，保存失败时可试 777；其余文件 644。整站无需 777。</li>
+</ol>
+<div class="note strong">
+<span class="label">Windows 上传</span>
+<p><code>.htaccess</code> 为隐藏文件，部分 FTP 工具默认跳过。请开启「显示隐藏文件」后一并上传（仅 Apache 需要）。</p>
+</div>
+</section>
+
+<section id="s3">
+<h2><span class="num">3</span>初始化</h2>
+<ol class="steps">
+<li>访问 <code>http://你的域名/install.php</code>；子目录安装则为 <code>http://你的域名/blog/install.php</code>。</li>
+<li>设置管理密码（不少于 8 位），提交后系统自动生成 <code>QX_SECRET</code> 随机密钥、以 bcrypt 哈希写入 <code>QX_ADMIN_HASH</code>，并初始化 <code>data/</code> 数据文件。</li>
+<li>删除服务器上的 <code>install.php</code>。未删除时访问该文件仅提示「已安装」，无安全风险。</li>
+<li>进入后台 <code>http://你的域名/admin/</code>，前台首页 <code>http://你的域名/</code>。</li>
+<li>建议先在「站点设置 → 基本信息」填写站点名称与站点网址，再于「站点设置 → 外观」选择主题。</li>
+</ol>
+<div class="note">
+<span class="label">密码重置</span>
+<p>将 <code>config.php</code> 中 <code>QX_ADMIN_HASH</code> 置为空字符串，再访问 <code>install.php</code> 重新设置。</p>
+</div>
+</section>
+
+<section id="s4">
+<h2><span class="num">4</span>伪静态规则</h2>
+<p>本系统采用前端控制器模式：不存在的路径交由 <code>index.php</code> 分发，实体静态文件直接访问。未配置伪静态时，文章与分类链接将返回 404。</p>
+
+<h3>Nginx</h3>
+<p class="cap">nginx</p>
+<pre><code>server {
+    listen 80;
+    server_name 你的域名;
+    root /www/wwwroot/你的站点目录;
+    index index.php;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    # 禁止访问数据与模板目录（须位于下方 php 规则之前）
+    location ^~ /data/ { deny all; }
+    location ^~ /view/ { deny all; }
+    location ~ ^/(config|core)\.php$ { deny all; }
+
+    # PHP 交 FastCGI 处理（sock 路径按实际环境修改）
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php/php-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    }
+}</code></pre>
+
+<h3>控制面板</h3>
+<p>宝塔、AMH、aaPanel 等面板的「伪静态」输入框均写入 Nginx 的 server 块，语法通用。以下两种写法任选其一。</p>
+
+<p class="cap">写法一 · location 式</p>
+<pre><code>location / {
+    try_files $uri $uri/ /index.php?$is_args$args;
+}
+location ^~ /data/ { deny all; }
+location ^~ /view/ { deny all; }
+location ~ ^/(config|core)\.php$ { deny all; }</code></pre>
+
+<p class="cap">写法二 · if 式，适用于仅提供伪静态输入框的面板</p>
+<pre><code>location / {
+    try_files $uri $uri/ /index.php$is_args$args;
+}
+if ($request_uri ~* "^/data/") { return 403; }
+if ($request_uri ~* "^/view/") { return 403; }
+if ($request_uri ~* "^/(config|core)\.php(\?|$)") { return 403; }
+if ($request_uri ~* "\.lock(\?|$)") { return 403; }
+if ($request_uri ~* "/(\.htaccess|\.git|\.svn|\.env|\.DS_Store)") { return 403; }
+# 可选：拦截常见敏感后缀，robots.txt 不受影响
+if ($request_uri ~* "\.(bak|sql|log|sh|env|zip|tar|gz)(\?|$)") { return 403; }</code></pre>
+
+<div class="note strong">
+<span class="label">配置要点</span>
+<ul>
+<li>两种写法等效，可混用。<code>if</code> 属 rewrite 阶段，先于 location 匹配，用于返回 403 有效</li>
+<li>勿将 <code>/admin/</code> 写入拦截清单，否则后台不可访问</li>
+<li>子目录安装时：<code>location /</code> 改为 <code>location /子目录/</code>，<code>try_files</code> 末段改为 <code>/子目录/index.php</code>；正则开头的 <code>^/</code> 改为 <code>^/子目录/</code>。多个子目录并存时写成 <code>^/(子目录1|子目录2)/</code>，一条即可覆盖</li>
+<li>隐藏文件采用逐项列举而非通配，以保留 <code>/.well-known/</code>，避免影响 HTTPS 证书签发</li>
+<li>勿拦截 <code>.txt</code> 后缀，<code>robots.txt</code> 须可访问</li>
+<li>本说明文件请勿置于网站根目录；如已上传，可追加 <code>if ($request_uri ~* "^/使用说明\.html$") { return 403; }</code></li>
+</ul>
+</div>
+
+<h3>Apache</h3>
+<p>已附带 <code>.htaccess</code>，置于根目录即生效，需主机开启 <code>mod_rewrite</code> 并允许 <code>.htaccess</code>。子目录安装时，将其中 <code>RewriteBase /</code> 改为 <code>RewriteBase /子目录/</code>。</p>
+
+<h3>其他环境</h3>
+<ul>
+<li>IIS：以 URL Rewrite 模块将不存在的路径重写至 <code>index.php</code></li>
+<li>Caddy：<code>try_files {path} /index.php?{query}</code></li>
+</ul>
+</section>
+
+<section id="s5">
+<h2><span class="num">5</span>访问拦截</h2>
+<p>以下路径不得通过浏览器访问，须在 Web 服务器层拦截。</p>
+<table>
+<thead>
+<tr><th>路径</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>/data/</code></td><td>整个目录，存放全部内容与设置</td></tr>
+<tr><td><code>/view/</code></td><td>整个目录，前台模板</td></tr>
+<tr><td><code>config.php</code></td><td>密钥与密码哈希</td></tr>
+<tr><td><code>core.php</code></td><td>核心程序</td></tr>
+</tbody>
+</table>
+<p>安装向导 <code>install.php</code> 需可访问：首次安装与重置密码都要用到，请勿加入拦截清单，安装完成后删除该文件。</p>
+<p>写法见<a href="#s4">第 4 节</a>，拦截规则须位于 PHP 处理规则之前；Apache 用户无需额外配置。仅提供伪静态输入框的面板，采用「写法二」最便捷。</p>
+<div class="note">
+<span class="label">双保险</span>
+<p><code>data/</code> 与 <code>view/</code> 下的 PHP 文件另含程序级防护，直接访问不输出内容。发行版已内置 <code>data/.htaccess</code>，Apache 与 LiteSpeed 无需额外配置即会拒绝直接访问该目录；Nginx 用户请按<a href="#s4">第 4 节</a>添加规则。</p>
+</div>
+</section>
+
+<section id="s6">
+<h2><span class="num">6</span>CDN 与缓存</h2>
+<p>启用 CDN 后如出现内容更新不同步或样式不刷新，按下述配置即可解决。</p>
+
+<h3>一、缓存模式</h3>
+<p>「站点设置 → 功能 → CDN 兼容」默认开启，三档可选：</p>
+<table>
+<thead>
+<tr><th>模式</th><th>行为</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>智能校验</strong>（默认）</td><td>内容实时，每次访问回源校验，兼顾实时性与流量</td></tr>
+<tr><td>完全实时</td><td>不缓存，每次访问均回源</td></tr>
+<tr><td>允许缓存</td><td>边缘直接响应，内容更新延迟约 1 分钟</td></tr>
+</tbody>
+</table>
+<p>系统自动发送 <code>ETag</code>、<code>Last-Modified</code>、<code>Cache-Control</code>，浏览器与 CDN 据此校验内容是否变化，动态页面更新后即时生效。</p>
+<p>含阅读密码的内容不受上述模式影响，一律按最严格策略下发（<code>private, no-store</code>）。解锁只对本次打开有效，正文仅在解锁后的那一次地址上输出；全站密码在同一浏览器 10 分钟内免重复输入，单篇密码每次打开都要重新输入。即使 CDN 完全忽略源站响应头，也不会把正文缓存给他人。</p>
+
+<h3>二、CDN 缓存规则</h3>
+<table>
+<thead>
+<tr><th>路径</th><th>策略</th></tr>
+</thead>
+<tbody>
+<tr><td><code>/admin/*</code></td><td>不缓存</td></tr>
+<tr><td><code>*.php</code>、<code>/</code>、<code>/blog/*</code></td><td>动态路径，遵循源站</td></tr>
+<tr><td><code>/themes/*</code>、<code>/img/*</code>、<code>/vid/*</code></td><td>缓存 30 天</td></tr>
+</tbody>
+</table>
+<div class="note strong">
+<span class="label">配置要点</span>
+<ul>
+<li>更新主题样式或后台脚本后，须刷新对应文件的缓存</li>
+<li><code>/admin/</code> 须排除在缓存之外，否则登录状态异常</li>
+<li>勿开启「忽略查询参数」，否则分页与搜索结果会共用同一份缓存</li>
+<li>关闭「HTML 优化」「页面优化」等改写 HTML 的功能，否则校验失效</li>
+<li>配置完成后手动刷新一次全站缓存</li>
+</ul>
+</div>
+
+<h3>三、访客真实 IP</h3>
+<p>经 CDN 或反向代理访问时，可在 <code>config.php</code> 的 <code>QX_TRUSTED_PROXIES</code> 中填入回源节点 IP 或网段，系统会读取 <code>X-Forwarded-For</code> 并按可信链路逐跳回溯到真实访客。内网与回环地址已内置，一般无需修改。</p>
+<pre><code>define('QX_TRUSTED_PROXIES', array(
+    '10.0.0.0/8',
+    '172.16.0.0/12',
+));</code></pre>
+<p>未填写回源网段时，系统会自动识别「无法区分访客」的情形：登录锁定随即关闭（改由验证码承担防护），提交限流额度自动放宽，不会出现一人试错、全员被锁。此设计不依赖任何 CDN 的专有配置，更换服务商无需改动。</p>
+<p>含阅读密码的文章不进入任何缓存，不会出现解锁状态串号。未使用 CDN 的站点无需任何设置。</p>
+</section>
+
+<section id="s7">
+<h2><span class="num">7</span>功能说明</h2>
+<p>下表汇总各项功能的用途与行为，便于按需配置。</p>
+
+<h3>内容组织</h3>
+<table>
+<tbody>
+<tr><td>文章</td><td>正文支持 HTML，空行分段；状态分已发布、定时、私密、隐藏四档，可置顶</td></tr>
+<tr><td>分类</td><td>为文章归类并生成分类页 <code>/categories/别名/</code>；文章按分类别名关联，重命名分类不会断开归属</td></tr>
+<tr><td>页面</td><td>独立页面，如关于、联系；可指定为首页；支持背景视频或图片；可调整排序</td></tr>
+<tr><td>归档</td><td>按年月汇总全部已发布文章</td></tr>
+</tbody>
+</table>
+
+<h3>链接与收录</h3>
+<table>
+<tbody>
+<tr><td>别名</td><td>文章、页面、分类的 URL 标识，如 <code>/别名/</code>、<code>/categories/别名/</code>；与标题解耦，修改标题不影响既有链接</td></tr>
+<tr><td>自动别名</td><td>别名留空时按规则生成，可选日期加序号、日期加时间、拼音全拼、拼音首字母、时间戳五种</td></tr>
+<tr><td>固定链接</td><td>自定义文章与分类的路径前缀，统一 URL 结构；变更后旧地址自动 301 跳转</td></tr>
+<tr><td>站点地图</td><td>生成 <code>sitemap.xml</code> 或 HTML 版，提交至搜索引擎可加快收录</td></tr>
+<tr><td>robots.txt</td><td>声明搜索引擎的抓取范围；系统只屏蔽目录，不逐项列出文件名，避免暴露敏感路径</td></tr>
+</tbody>
+</table>
+
+<h3>访问控制</h3>
+<table>
+<tbody>
+<tr><td>阅读密码</td><td>可全局开启并设置访问密码，也可为单篇设置阅读密码；还可开启自动加密，发表满 30 天 / 6 个月 / 1 年 / 3 年后自动加锁，密码为每篇独立的 6 位数字，可在文章编辑页查看。仅隐藏正文，标题与列表仍可见。全站密码在同一浏览器 10 分钟内免重复输入，单篇密码每次打开都要重新输入。单篇每小时内连续输错达 10 次即暂停校验</td></tr>
+<tr><td>文章状态</td><td>已发布公开可见；定时到点自动发布；隐藏不出现在任何列表，但凭链接可直接打开；私密不出现在列表且凭链接也无法打开，后台内容保留</td></tr>
+<tr><td>后台登录</td><td>验证码校验，连续失败达到阈值临时锁定，会话空闲超时自动失效，参数见<a href="#s8">第 8 节</a></td></tr>
+</tbody>
+</table>
+
+<h3>站点外观</h3>
+<table>
+<tbody>
+<tr><td>主题</td><td>内置默认与传统风格两套主题，可在后台切换</td></tr>
+<tr><td>前台导航</td><td>站点顶部导航项，可选图标或文字，支持排序，最多 10 项</td></tr>
+<tr><td>站点设置</td><td>站点名称、描述、作者、网址、站点 Logo、首页页面、每页文章数；作者显示在后台右上角，站点 Logo 同时作为浏览器标签页图标</td></tr>
+<tr><td>页脚</td><td>版权信息与 ICP、公安联网备案信息</td></tr>
+</tbody>
+</table>
+
+<h3>内容与数据</h3>
+<table>
+<tbody>
+<tr><td>排版优化</td><td>自动在中西文之间插入空格，并清理中文标点周围的多余空格</td></tr>
+<tr><td>搜索</td><td>匹配标题与正文，关键词上限 50 字</td></tr>
+<tr><td>数据备份</td><td>导出含设置、分类、文章、页面的 JSON 数据包；导入前预览新增与覆盖数量，可选合并或替换</td></tr>
+<tr><td>媒体管理</td><td>列出 <code>img/</code> 与 <code>vid/</code> 下的全部文件，标注每张图被哪些文章引用、哪些已不再使用；删除的文件先移入回收目录，可恢复</td></tr>
+<tr><td>回收站</td><td>删除的文章与页面先进入回收站，可随时恢复，详见<a href="#s9">第 9 节</a></td></tr>
+</tbody>
+</table>
+
+<h3>前台页面</h3>
+<p>首页、博客列表（分页）、文章页、独立页面、分类页、归档页、搜索结果页、404 页。首页默认展示文章列表，也可在站点设置中指定为某个独立页面。</p>
+</section>
+
+<section id="s8">
+<h2><span class="num">8</span>参数配置</h2>
+<p>以下常量位于 <code>config.php</code>，修改后立即生效。</p>
+<table class="param">
+<thead>
+<tr><th>常量</th><th>含义</th><th>默认</th></tr>
+</thead>
+<tbody>
+<tr><td><code>QX_SECRET</code></td><td>验证码签名密钥，安装时自动生成</td><td>随机</td></tr>
+<tr><td><code>QX_ADMIN_HASH</code></td><td>管理密码哈希，可在后台修改</td><td>—</td></tr>
+<tr><td><code>QX_RATE_MAX</code></td><td>同一 IP 在统计窗口内的提交次数上限</td><td>10</td></tr>
+<tr><td><code>QX_RATE_WINDOW</code></td><td>提交限流的统计窗口（秒）</td><td>3600</td></tr>
+<tr><td><code>QX_CAPTCHA_TTL</code></td><td>验证码有效期（秒）</td><td>300</td></tr>
+<tr><td><code>QX_ADMIN_IDLE</code></td><td>后台会话空闲超时（秒）</td><td>86400</td></tr>
+<tr><td><code>QX_FAIL_MAX</code></td><td>登录失败达到该次数后锁定</td><td>5</td></tr>
+<tr><td><code>QX_FAIL_LOCK</code></td><td>登录锁定时长（秒）</td><td>600</td></tr>
+<tr><td><code>QX_TRASH_MAX</code></td><td>回收站保留条目上限</td><td>50</td></tr>
+<tr><td><code>QX_TRUSTED_PROXIES</code></td><td>受信的代理网段，见<a href="#s6">第 6 节</a></td><td>本机</td></tr>
+</tbody>
+</table>
+<div class="note">
+<span class="label">安全机制</span>
+<p>登录失败 5 次锁定 10 分钟，后台登录状态保留 7 天、空闲 24 小时失效，验证码 5 分钟过期，同一 IP 每小时最多提交 10 次。相关参数均可按上表调整。</p>
+</div>
+</section>
+
+<section id="s9">
+<h2><span class="num">9</span>日常维护</h2>
+<table>
+<tbody>
+<tr><td>发布文章</td><td>文章管理 → 新建文章，正文支持 HTML，空行分段</td></tr>
+<tr><td>分类</td><td>文章分类；分类页地址为 <code>/categories/分类别名/</code></td></tr>
+<tr><td>页面</td><td>页面管理；页面地址为 <code>/页面别名/</code></td></tr>
+<tr><td>固定链接</td><td>设置 → 功能 → 固定链接，可将文章地址改为 <code>/blog/别名/</code> 等形式，旧地址自动 301 跳转</td></tr>
+<tr><td>站点地图</td><td>设置 → 功能 → 站点地图，生成 <code>sitemap.xml</code> 后可提交至搜索引擎</td></tr>
+<tr><td>robots.txt</td><td>设置 → 功能 → robots.txt，配置搜索引擎抓取规则</td></tr>
+<tr><td>回收站</td><td>删除的文章与页面先进回收站，可随时恢复</td></tr>
+<tr><td>图片</td><td>编辑器内插入图片会上传至 <code>img/</code>，单文件上限 32MB；正文可直接引用 <code>/img/文件名</code></td></tr>
+<tr><td>清理未用图片</td><td>媒体管理会标注每张图被哪几篇文章引用。换掉或删除文章后，不再被引用的文件可一键移入回收目录，确认无误再清空</td></tr>
+<tr><td>主题</td><td>复制 <code>themes/</code> 下任一目录并改名，替换其中的 <code>style.css</code> 即可新增主题</td></tr>
+<tr><td>修改密码</td><td>系统管理 → 修改管理密码</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s10">
+<h2><span class="num">10</span>备份与迁移</h2>
+<ol class="steps">
+<li>备份对象为 <code>data/</code> 目录与 <code>config.php</code>：前者含全部内容与设置，后者含访问凭据。</li>
+<li>数据量较小时，直接复制上述两项即可完成完整备份；亦可在后台「数据备份」中导出 JSON 数据包。</li>
+<li>导入数据包前会自动备份当前数据，保留 10 份。</li>
+<li>迁移至新服务器：上传全部程序文件，覆盖 <code>data/</code> 与 <code>config.php</code>，按<a href="#s4">第 4 节</a>配置伪静态与拦截规则，即完成迁移。</li>
+<li>恢复数据：导入后台「数据备份」中的数据包，或直接用备份的 <code>data/</code> 目录覆盖。</li>
+</ol>
+<div class="note strong">
+<span class="label">要点</span>
+<p>备份时勿遗漏 <code>config.php</code>，否则需重新初始化并设置密码。</p>
+</div>
+</section>
+
+<section id="s11">
+<h2><span class="num">11</span>版本升级</h2>
+<ol class="steps">
+<li>备份 <code>data/</code> 与 <code>config.php</code>。</li>
+<li>以新版本覆盖其余全部文件。</li>
+<li>如发布说明注明数据结构有变动，按说明执行对应操作。</li>
+</ol>
+<div class="note strong">
+<span class="label">要点</span>
+<p>覆盖时保留 <code>data/</code> 与 <code>config.php</code>，勿一并替换。</p>
+</div>
+</section>
+
+<section id="s12">
+<h2><span class="num">12</span>常见问题</h2>
+<dl class="qa">
+<dt>文章与分类链接返回 404</dt>
+<dd>伪静态未配置，见<a href="#s4">第 4 节</a>。</dd>
+<dt>后台保存提示「写入失败」</dt>
+<dd><code>data/</code> 目录缺少写权限，将其及子目录设为 PHP 可写。</dd>
+<dt>更新内容后前台仍显示旧内容</dt>
+<dd>CDN 缓存所致，确认缓存模式与缓存规则，见<a href="#s6">第 6 节</a>。</dd>
+<dt>经 CDN 访问后，登录锁定或限流异常</dt>
+<dd><code>QX_TRUSTED_PROXIES</code> 未配置，系统将 CDN 节点 IP 视为访客 IP。</dd>
+<dt>图片或数据包上传失败</dt>
+<dd>单文件上限 32MB，同时受 <code>upload_max_filesize</code> 与 <code>post_max_size</code> 约束，可上调后重试。</dd>
+<dt>页面返回 500 错误</dt>
+<dd>依次检查 PHP 版本是否满足要求、<code>data/</code> 是否可写、是否存在文件上传不完整的情况。</dd>
+<dt>页面返回 403 错误</dt>
+<dd>访问拦截规则误伤，确认规则是否覆盖了须可访问的路径（如 <code>/admin/</code> 与 <code>robots.txt</code>）。</dd>
+<dt>首页显示文章列表而非指定页面</dt>
+<dd>「站点设置 → 基本信息 → 首页页面」填写作为首页的页面别名；留空则首页显示文章列表。</dd>
+<dt>站点图标如何更换</dt>
+<dd>在「站点设置 → 基本信息 → 站点 Logo」填写图片地址，或点「选择图片」从已有图片中挑选；该图同时作为浏览器标签页图标。留空则使用 <code>img/logo.svg</code>，若存在 <code>img/favicon.ico</code> 则优先使用该文件。</dd>
+<dt>忘记后台密码</dt>
+<dd>将 <code>config.php</code> 中 <code>QX_ADMIN_HASH</code> 置空，再访问 <code>install.php</code> 重设。</dd>
+</dl>
+</section>
+
+<section id="s13">
+<h2><span class="num">13</span>目录结构</h2>
+<div class="tree">
+<div><b>index.php</b><span>前台入口，请求分发</span></div>
+<div><b>core.php</b><span>核心程序，路由与数据读写</span></div>
+<div><b>config.php</b><span>配置，密钥、限流、超时等</span></div>
+<div><b>install.php</b><span>安装向导</span></div>
+<div><b>.htaccess</b><span>Apache 伪静态与拦截规则</span></div>
+<div><b>admin/</b><span>管理后台，入口 admin/index.php</span></div>
+<div><b>view/</b><span>前台模板</span></div>
+<div><b>themes/default/</b><span>默认主题</span></div>
+<div><b>themes/classic/</b><span>传统风格主题</span></div>
+<div><b>data/site.php</b><span>站点设置</span></div>
+<div><b>data/plugin.php</b><span>功能开关</span></div>
+<div><b>data/category.php</b><span>分类列表</span></div>
+<div><b>data/post.php</b><span>文章索引</span></div>
+<div><b>data/page.php</b><span>页面索引</span></div>
+<div><b>data/post/ page/</b><span>文章与页面的正文文件</span></div>
+<div><b>data/store/</b><span>验证码与限流等运行时数据，可清空</span></div>
+</div>
+</section>
+
+</main>
+</div>
+
+<footer>轻页 LitePage · 使用说明</footer>
+
+<script>
+// 目录高亮：滚动时标记当前章节，无依赖，失败不影响阅读
+(function () {
+var links = [].slice.call(document.querySelectorAll('.toc a'));
+var sections = links.map(function (a) {
+return document.getElementById(a.getAttribute('href').slice(1));
+}).filter(Boolean);
+if (!sections.length || !('IntersectionObserver' in window)) return;
+var obs = new IntersectionObserver(function (entries) {
+entries.forEach(function (e) {
+if (!e.isIntersecting) return;
+links.forEach(function (a) {
+a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id);
+});
+});
+}, { rootMargin: '-10% 0px -80% 0px' });
+sections.forEach(function (s) { obs.observe(s); });
+})();
+</script>
+</body>
+</html>
