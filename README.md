@@ -4,7 +4,7 @@
 
 无需数据库的 PHP 博客程序，文章、页面与设置均以文件存储，上传到支持 PHP 的主机即可运行。
 
-[下载最新版](https://github.com/TrushotSoft/litepage/releases/latest) · [更新日志](./CHANGELOG.md) · [反馈问题](https://github.com/TrushotSoft/litepage/issues) · [全部软件](https://www.qunxiang.com.cn/products/)
+[下载最新版](https://github.com/trushotsoft/litepage/releases/latest) · [更新日志](./CHANGELOG.md) · [反馈问题](https://github.com/trushotsoft/litepage/issues) · [全部软件](https://www.qunxiang.com.cn/products/)
 
 </div>
 
@@ -12,7 +12,7 @@
 
 > 升级或迁移前，请同时备份 `data` 目录与 `config.php`；文章、页面与设置存于 `data` 目录，访问凭据存于 `config.php`。
 
-1. 打开[最新版发布页](https://github.com/TrushotSoft/litepage/releases/latest)，在 **Assets** 中下载 `LitePage-1.0.zip`，解压后将 `LitePage-1.0` 目录内的全部文件上传至网站根目录或子目录，保持原有目录结构；服务器为 Apache 时需一并上传隐藏文件 `.htaccess`。
+1. 打开[最新版发布页](https://github.com/trushotsoft/litepage/releases/latest)，在 **Assets** 中下载 `LitePage-1.0.zip`，解压后将 `LitePage-1.0` 目录内的全部文件上传至网站根目录或子目录，保持原有目录结构；服务器为 Apache 时需一并上传隐藏文件 `.htaccess`。
 2. 将 `data` 目录及其子目录设为 PHP 可写，通常为 755，保存失败时可试 777；其余文件保持 644。
 3. 访问 `install.php`，设置不少于 8 位的管理密码，完成初始化后删除 `install.php`。
 4. 配置伪静态，否则文章与分类链接将返回 404。规则见《使用说明》第 4 节：Nginx 写入服务器面板的「伪静态」输入框，Apache 需开启 `mod_rewrite`；子目录安装时还需调整规则中的路径。
@@ -57,7 +57,7 @@
 
 ## 反馈
 
-请在 [Issues](https://github.com/TrushotSoft/litepage/issues) 中注明 PHP 版本、Web 服务器与伪静态配置、复现步骤及报错原文。请勿上传 `config.php` 中的密钥、管理员密码哈希与站点数据。
+请在 [Issues](https://github.com/trushotsoft/litepage/issues) 中注明 PHP 版本、Web 服务器与伪静态配置、复现步骤及报错原文。请勿上传 `config.php` 中的密钥、管理员密码哈希与站点数据。
 
 ## 许可
 
